@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="同步音频">
+  <meta name="theme-color" content="#667eea">
+  <meta name="description" content="多人实时同步音频播放器">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  
+  <!-- iOS Icons -->
+  <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/icons/icon-72x72.png">
+  
   <title>🎵 同步音频播放器</title>
   <link rel="stylesheet" href="css/style.css?v=3">
 </head>
@@ -137,5 +153,36 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="js/app.js?v=3"></script>
+  
+  <!-- PWA Service Worker 注册 -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((registration) => {
+            console.log('[PWA] Service Worker 注册成功:', registration.scope);
+            
+            // 检查更新
+            registration.addEventListener('updatefound', () => {
+              const newWorker = registration.installing;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  console.log('[PWA] 发现新版本，请刷新页面更新');
+                  // 可以在这里提示用户刷新
+                  if (confirm('发现新版本，是否立即更新？')) {
+                    window.location.reload();
+                  }
+                }
+              });
+            });
+          })
+          .catch((error) => {
+            console.error('[PWA] Service Worker 注册失败:', error);
+          });
+      });
+    } else {
+      console.log('[PWA] 浏览器不支持 Service Worker');
+    }
+  </script>
 </body>
 </html>
