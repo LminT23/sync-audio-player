@@ -67,17 +67,70 @@ function initAudio() {
     console.error('❌ 音频加载错误:', e);
     showToast('音频加载失败', 'error');
   });
+  
+  // 设置 Media Session API（支持耳机线控、锁屏控制等）
+  if ('mediaSession' in navigator) {
+    console.log('🎧 设置 Media Session API');
+    navigator.mediaSession.setActionHandler('play', () => {
+      console.log('🎧 Media Session: play');
+      audioElement.play();
+    });
+    navigator.mediaSession.setActionHandler('pause', () => {
+      console.log('🎧 Media Session: pause');
+      audioElement.pause();
+    });
+    navigator.mediaSession.setActionHandler('seekbackward', (details) => {
+      console.log('🎧 Media Session: seekbackward', details);
+      audioElement.currentTime = Math.max(0, audioElement.currentTime - (details.seekOffset || 10));
+    });
+    navigator.mediaSession.setActionHandler('seekforward', (details) => {
+      console.log('🎧 Media Session: seekforward', details);
+      audioElement.currentTime = Math.min(audioElement.duration || 0, audioElement.currentTime + (details.seekOffset || 10));
+    });
+    navigator.mediaSession.setActionHandler('previoustrack', () => {
+      console.log('🎧 Media Session: previoustrack');
+    });
+    navigator.mediaSession.setActionHandler('nexttrack', () => {
+      console.log('🎧 Media Session: nexttrack');
+    });
+  }
   audioElement.addEventListener('play', () => {
+    console.log('▶️ 触发 play 事件（可能是耳机线控）');
+    
+    // 如果音频已结束，重置到开头
+    if (audioElement.ended || audioElement.currentTime >= (audioElement.duration || 0) - 0.5) {
+      console.log('🎵 音频已结束，重置到开头（耳机线控）');
+      audioElement.currentTime = 0;
+    }
+    
     isPlaying = true;
     updatePlayPauseButton();
     startSyncInterval();
-    // 注意：同步事件由 togglePlayPause 函数发送，避免重复
+    
+    // 同步播放给其他设备（包括耳机线控）
+    if (currentRoomId && socket && socket.connected) {
+      socket.emit('sync-play', {
+        roomId: currentRoomId,
+        currentTime: audioElement.currentTime
+      });
+      console.log('📤 已发送同步播放事件（来自耳机线控）');
+    }
   });
+  
   audioElement.addEventListener('pause', () => {
+    console.log('⏸️ 触发 pause 事件（可能是耳机线控）');
     isPlaying = false;
     updatePlayPauseButton();
     stopSyncInterval();
-    // 注意：同步事件由 togglePlayPause 函数发送，避免重复
+    
+    // 同步暂停给其他设备（包括耳机线控）
+    if (currentRoomId && socket && socket.connected) {
+      socket.emit('sync-pause', {
+        roomId: currentRoomId,
+        currentTime: audioElement.currentTime
+      });
+      console.log('📤 已发送同步暂停事件（来自耳机线控）');
+    }
   });
 }
 
@@ -330,6 +383,21 @@ function setAudioSource(url, type, filename) {
   }
   
   console.log('✅ 音频元素已设置，开始加载...');
+  
+  // 更新 Media Session 元数据（支持耳机线控、锁屏显示）
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: filename || '在线音频',
+      artist: '同步音频播放器',
+      album: '多人同步房间',
+      artwork: [
+        { src: 'https://via.placeholder.com/96x96?text=🎵', sizes: '96x96', type: 'image/png' },
+        { src: 'https://via.placeholder.com/128x128?text=🎵', sizes: '128x128', type: 'image/png' },
+        { src: 'https://via.placeholder.com/192x192?text=🎵', sizes: '192x192', type: 'image/png' }
+      ]
+    });
+    console.log('🎧 Media Session 元数据已更新');
+  }
   
   // 监听加载成功
   audioElement.addEventListener('loadeddata', () => {
