@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>🎵 同步音频播放器</title>
+  <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+  <div class="app">
+    <!-- 头部 -->
+    <header class="header">
+      <h1>🎵 同步音频播放器</h1>
+      <p class="subtitle">多人实时同步播放</p>
+    </header>
+
+    <!-- 当前房间显示（加入后显示在顶部） -->
+    <section class="current-room-section hidden" id="currentRoomSection">
+      <div class="current-room-card">
+        <div class="room-header">
+          <div class="room-info-main">
+            <div class="room-label">📍 当前房间</div>
+            <div class="room-id" id="displayRoomId">--</div>
+          </div>
+          <div class="room-actions">
+            <button id="quickCopyBtn" class="btn-quick-copy" title="复制链接">
+              📋 复制
+            </button>
+            <button id="changeRoomBtn" class="btn-quick-change" title="更换房间">
+              🔄 换房
+            </button>
+          </div>
+        </div>
+        <div class="room-stats">
+          <span class="stat-item">👥 <strong id="displayUserCount">1</strong> 人在线</span>
+          <span class="stat-divider">|</span>
+          <span class="stat-item"><a href="#" id="directLink" target="_blank" rel="noopener">🔗 访问链接</a></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 房间管理 -->
+    <section class="room-section" id="roomSection">
+      <div class="card">
+        <h2>🚪 房间</h2>
+        <div class="room-inputs">
+          <input type="text" id="roomIdInput" placeholder="输入房间 ID 或创建新房间" class="input">
+          <button id="joinRoomBtn" class="btn btn-primary">加入/创建房间</button>
+        </div>
+        <div id="roomInfo" class="room-info hidden">
+          <p>房间 ID: <strong id="currentRoomId"></strong></p>
+          <p>在线人数：<strong id="userCount">1</strong></p>
+          <div class="share-link">
+            <input type="text" id="shareLink" readonly class="input-small">
+            <button id="copyLinkBtn" class="btn btn-small">复制</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 播放器 -->
+    <section class="player-section hidden" id="playerSection">
+      <div class="card player-card">
+        <div class="player">
+          <!-- 进度条 -->
+          <div class="progress-container" id="progressContainer">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+            <div class="progress-thumb" id="progressThumb"></div>
+          </div>
+          
+          <!-- 时间显示 -->
+          <div class="time-display">
+            <span id="currentTime">0:00</span>
+            <span id="duration">0:00</span>
+          </div>
+
+          <!-- 控制按钮 -->
+          <div class="controls">
+            <button id="playPauseBtn" class="btn-control btn-play" disabled>
+              <span class="icon-play">▶</span>
+              <span class="icon-pause hidden">⏸</span>
+            </button>
+          </div>
+
+          <!-- 同步状态 -->
+          <div class="sync-status" id="syncStatus">
+            <span class="sync-indicator"></span>
+            <span class="sync-text">等待连接...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 当前播放信息 -->
+    <section class="current-audio-section hidden" id="currentAudioSection">
+      <div class="card current-audio">
+        <h2>🎶 当前音频</h2>
+        <p id="audioFilename" class="audio-name"></p>
+        <p id="audioType" class="audio-type"></p>
+      </div>
+    </section>
+
+    <!-- 音频源选择 -->
+    <section class="audio-section hidden" id="audioSection">
+      <!-- URL 播放 -->
+      <div class="card">
+        <h2>🔗 链接播放</h2>
+        <div class="url-inputs">
+          <input type="url" id="audioUrlInput" placeholder="输入音频 URL (mp3, wav, ogg...)" class="input">
+          <button id="loadUrlBtn" class="btn btn-primary">加载</button>
+        </div>
+      </div>
+
+      <!-- 文件上传 -->
+      <div class="card">
+        <h2>📤 上传音频</h2>
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">📁</div>
+          <p>拖拽音频文件到此处</p>
+          <p class="upload-hint">或点击选择文件</p>
+          <p class="upload-formats">支持：mp3, wav, ogg, m4a, aac, flac (最大 50MB)</p>
+          <input type="file" id="fileInput" accept="audio/*" class="hidden">
+        </div>
+        <div id="uploadProgress" class="progress hidden">
+          <div class="progress-bar"></div>
+          <span class="progress-text">上传中...</span>
+        </div>
+        <div id="uploadStatus" class="status"></div>
+      </div>
+    </section>
+
+    <!-- 提示信息 -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js?v=3"></script>
+</body>
+</html>

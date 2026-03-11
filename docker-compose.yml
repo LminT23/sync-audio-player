@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  sync-audio-player:
+    image: music-sync-audio-player
+    container_name: sync-audio-player
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./public:/app/public
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    networks:
+      - audio-network
+
+networks:
+  audio-network:
+    driver: bridge

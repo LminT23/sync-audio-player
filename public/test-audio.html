@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎵 音频测试</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    .test-box {
+      background: #f5f5f7;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    button {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0052a3;
+    }
+    audio {
+      width: 100%;
+      margin-top: 15px;
+    }
+    .status {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+  </style>
+</head>
+<body>
+  <h1>🎵 音频播放测试</h1>
+  
+  <div class="test-box">
+    <h3>测试 1：直接播放 COS 链接</h3>
+    <button onclick="testCOS()">生成测试链接并播放</button>
+    <div id="cos-status"></div>
+    <audio id="cos-audio" controls style="display:none"></audio>
+  </div>
+  
+  <div class="test-box">
+    <h3>测试 2：上传新文件</h3>
+    <input type="file" id="file-input" accept="audio/*">
+    <button onclick="testUpload()">上传并播放</button>
+    <div id="upload-status"></div>
+    <audio id="upload-audio" controls style="display:none"></audio>
+  </div>
+  
+  <script>
+    async function testCOS() {
+      const status = document.getElementById('cos-status');
+      const audio = document.getElementById('cos-audio');
+      
+      status.innerHTML = '⏳ 生成测试链接...';
+      status.className = 'status';
+      
+      try {
+        // 先上传一个小文件获取新链接
+        const response = await fetch('/api/storage-status');
+        const data = await response.json();
+        
+        status.innerHTML = `✅ 云存储状态：<br>${JSON.stringify(data, null, 2)}`;
+        status.className = 'status success';
+      } catch (e) {
+        status.innerHTML = `❌ 错误：${e.message}`;
+        status.className = 'status error';
+      }
+    }
+    
+    async function testUpload() {
+      const fileInput = document.getElementById('file-input');
+      const status = document.getElementById('upload-status');
+      const audio = document.getElementById('upload-audio');
+      
+      if (!fileInput.files[0]) {
+        status.innerHTML = '❌ 请选择文件';
+        status.className = 'status error';
+        return;
+      }
+      
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append('audio', file);
+      
+      status.innerHTML = '⏳ 上传中...';
+      status.className = 'status';
+      
+      try {
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          status.innerHTML = `✅ 上传成功!<br>链接：${data.url.substring(0, 100)}...`;
+          status.className = 'status success';
+          
+          audio.src = data.url;
+          audio.style.display = 'block';
+          audio.play();
+        } else {
+          status.innerHTML = `❌ 上传失败：${data.error}`;
+          status.className = 'status error';
+        }
+      } catch (e) {
+        status.innerHTML = `❌ 错误：${e.message}`;
+        status.className = 'status error';
+      }
+    }
+  </script>
+</body>
+</html>

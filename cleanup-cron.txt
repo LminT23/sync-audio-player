@@ -1,0 +1,4 @@
+# 清理脚本定时任务
+# 每天凌晨 3 点执行一次
+
+0 3 * * * /root/.openclaw/workspace/music/scripts/cleanup.sh
